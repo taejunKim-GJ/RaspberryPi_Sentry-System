@@ -102,8 +102,8 @@ if (read(fd, buffer, 1) > 0) {
   pinctrl-rp1 ... pin gpio9 already requested by ... serial;
   cannot claim for ... spi
   ```
-  이를 통해 Dot Matrix 코드 자체의 문제가 아니라 UART와 SPI 사이의 GPIO 자원 충돌임을 확인. 이는 라즈베리파이 4에서 5로 하드웨어 세대가 올라가면서 `uart3`의 TX, RX 핀 맵이 변경된 것이 원인. 이에 따라 `dtoverlay=uart3` (GPIO 4, 5)를 활성화할 경우, 시스템이 SPI 핀(GPIO 8, 9)까지 강제로 점유해버리는 핀 충돌 현상이 발생.
-- **Resolution:** UART 기능이 필요한 HC-06 Bluetooth를 GPIO14/15의 표준 UART 경로로 옮기고, 해당 핀을 사용하던 초음파 센서는 일반 GPIO4/5로 재배치함으로써 SPI 핀 간섭 현상을 완벽히 해결.
+  이를 통해 Dot Matrix 코드 자체의 문제가 아니라 UART와 SPI 사이의 GPIO 자원 충돌임을 확인. 이는 라즈베리파이 4에서 5로 하드웨어 세대가 올라가면서 `uart3`의 TX, RX 핀 맵이 GPIO4/5에서 GPIO8/9로 변경된 것이 원인. 이에 따라 `dtoverlay=uart3`를 활성화할 경우, 시스템이 SPI 핀(GPIO8/9)를 강제로 점유해버리는 핀 충돌 현상이 발생. HC-06 Bluetooth는 전원(VCC, GND)만 연결되어있어도 휴대폰과 페어링이 가능하기 때문에 당시 정상이라고 착각하였고, 실제로는 RPi와 통신 불가였을 것으로 예상.
+- **Resolution:** UART 기능이 필요한 HC-06 Bluetooth를 표준 UART(GPIO14/15) 경로로 옮기고, 해당 핀을 사용하던 초음파 센서는 일반 GPIO4/5로 재배치함으로써 SPI 핀 간섭 현상을 완벽히 해결.
 
 <br>
 
